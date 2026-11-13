@@ -1089,9 +1089,14 @@ for _, name in ipairs(palette.order) do
     { "selectionBg", p.bg_sel },
 
     -- message and panel surfaces
-    { "userMessageBackground", p.bg_alt },
-    { "userMessageBackgroundHover", p.bg_hl },
-    { "composerSidebarBackground", p.bg_alt },
+    -- Your own turns are washed with `cold` rather than smoke: bg_alt is one
+    -- smoke step off bg (two hex points in void) and the prompt block vanished
+    -- into the background. Cold is the seat briefLabelYou already uses, so the
+    -- block and its label now agree, and the wash stays dark enough to leave
+    -- `text` well clear of AA.
+    { "userMessageBackground", blend(p.cold, p.bg, 0.22) },
+    { "userMessageBackgroundHover", blend(p.cold, p.bg, 0.30) },
+    { "composerSidebarBackground", blend(p.cold, p.bg, 0.22) },
     { "bashMessageBackgroundColor", p.bg_hl },
     { "memoryBackgroundColor", p.bg_hl },
 
