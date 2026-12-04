@@ -26,7 +26,7 @@ local M = {}
 ---   major  a key or a flavour is renamed or removed
 ---   minor  a colour, a flavour or a new field is added
 ---   patch  a hex value changes
-M.version = "1.0.0"
+M.version = "1.0.1"
 
 --- Shared across all flavours: the heat ramp and the legend greys.
 --- Flavours vary the smoke, not the heat.
