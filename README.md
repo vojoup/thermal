@@ -49,7 +49,7 @@ lua/catppuccin/palettes/*.lua    (generated stubs)
 scripts/build.lua                regenerate everything below
 scripts/preview.lua              regenerate the SVG previews
 scripts/wallpaper.lua            regenerate the PNG wallpapers
-scripts/install.lua              symlink ghostty/vscode/claude themes into place
+scripts/install.lua              symlink ghostty/vscode/claude themes and status line into place
 scripts/contrast.lua             readability gate
 
 docs/going-standalone.md         the plan for dropping catppuccin
@@ -67,6 +67,7 @@ vscode/themes/*.json             (generated) colour themes
 vscode/README.md                 (generated) symlink install
 claude-code/thermal-*.json       (generated) CLI themes
 claude-code/README.md            (generated) why the base is dark-ansi
+claude-code/thermal-statusline.sh (generated) status line, heats up near the context limit
 preview/thermal-*.svg            (generated) renders on GitHub
 preview/README.md                (generated)
 wallpaper/thermal-*.png          (generated, gitignored) 4K wallpapers
@@ -198,7 +199,9 @@ the editor matches a shell outside it.
 make install
 ```
 
-then `/theme` and pick **Thermal**. Details in
+then `/theme` and pick **Thermal**. `make install` also links a status line,
+`thermal-statusline.sh`, whose token count turns amber, flare and ember as a
+session nears ~150k tokens. Details, and the `settings.json` line, in
 [`claude-code/README.md`](claude-code/README.md).
 
 Each flavour is a `~/.claude/themes/*.json` of `{ name, base, overrides }`, and

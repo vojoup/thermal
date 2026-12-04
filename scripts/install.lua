@@ -3,8 +3,8 @@
 --   nvim -l scripts/install.lua           symlink every target into place
 --   nvim -l scripts/install.lua --copy    copy instead of symlink
 --
--- Installs the three targets that live in a fixed directory: Ghostty themes,
--- Claude Code themes, and the VS Code extension. Slack, tmux and Chrome are
+-- Installs the targets that live in a fixed directory: Ghostty themes,
+-- Claude Code themes and status line, and the VS Code extension. Slack, tmux and Chrome are
 -- paste/load-unpacked/tpm and have nothing to symlink.
 --
 -- Symlinks by default so that editing the palette and re-running
@@ -98,6 +98,12 @@ for _, name in ipairs(palette.order) do
 end
 table.insert(report, ("%d claude code theme(s) -> %s"):format(claude_n, claude))
 
+local statusline = home .. "/.claude/thermal-statusline.sh"
+if place(root .. "/claude-code/thermal-statusline.sh", statusline,
+         "claude-code/thermal-statusline.sh", false) then
+  table.insert(report, "claude code status line -> " .. statusline)
+end
+
 ---------------------------------------------------------------- vscode ------
 -- One extension carrying all flavours, so one link per editor. Every VS Code
 -- fork that is present gets it; absent ones are simply not ours to create.
@@ -132,6 +138,8 @@ end
 
 print(("\nGhostty     %s/ghostty/config:  theme = thermal-%s"):format(config_home, palette.default))
 print(         "Claude Code /theme, then pick Thermal")
+print(("            %s/.claude/settings.json:  \"statusLine\": { \"type\": \"command\", \"command\": \"bash %s\" }")
+  :format(home, statusline))
 if vscode_n > 0 then
   print(("VS Code     reload the window, then Cmd+K Cmd+T -> Thermal (%s)"):format(palette.default))
 end

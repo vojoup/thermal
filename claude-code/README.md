@@ -26,6 +26,26 @@ Then pick it:
 
 The flavours show up as `Thermal (smoky)` and friends.
 
+## Status line
+
+`thermal-statusline.sh` prints `model | tokens / window | percent` in the
+terminal's own colours. The token count heats up as a session nears ~150k
+tokens, the point past which the model reasons less sharply:
+
+| tokens | colour |
+| --- | --- |
+| under 100k | default |
+| 100k–125k | amber `#F6A83F` |
+| 125k–150k | flare `#EF7F3C` |
+| 150k and up | ember `#E2564F` |
+
+Needs `jq`. `make install` links it to `~/.claude/thermal-statusline.sh`;
+then in `~/.claude/settings.json`:
+
+```json
+"statusLine": { "type": "command", "command": "bash ~/.claude/thermal-statusline.sh" }
+```
+
 ## Code blocks and diffs
 
 Every flavour sets `"base": "dark-ansi"`, and that is the load-bearing line.

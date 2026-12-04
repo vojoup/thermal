@@ -17,7 +17,7 @@ wallpaper: ## generate wallpaper/*.png (4K; not committed) from the palette
 check:   ## assert every flavour still clears WCAG AA
 	nvim -l scripts/contrast.lua
 
-install: ## symlink ghostty, claude code and vscode themes into place
+install: ## symlink ghostty, claude code and vscode themes (and the claude status line) into place
 	nvim -l scripts/install.lua
 
 install-copy:
