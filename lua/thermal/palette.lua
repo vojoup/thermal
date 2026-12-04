@@ -57,7 +57,7 @@ local heat = {
 
 local legends = {
   gutter = "#52525C", -- line numbers, listchars
-  dim = "#666671", -- comments, folds
+  dim = "#686873", -- comments, folds
   muted = "#84848F", -- parameters, punctuation, unfocused text
   fg = "#C2C2CB", -- body text; the legend gray
   fg_hi = "#E7E7EE", -- cursor, active UI
