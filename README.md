@@ -72,7 +72,36 @@ preview/thermal-*.svg            (generated) renders on GitHub
 preview/README.md                (generated)
 wallpaper/thermal-*.png          (generated, gitignored) 4K wallpapers
 wallpaper/README.md              (generated) how to set them
+palette.json                     (generated) the palette as data, for Ports
 ```
+
+## Palette data for Ports
+
+`palette.json` is the palette as data, for **Ports**: separate repos that ship
+Thermal on another platform, such as
+[thermal-ui](https://github.com/vojoup/thermal-ui) for web UIs. It holds the
+version and every flavour in full (smoke, legends and the whole heat, `sage` and
+the `_hi` variants included) under Thermal's own names. A Port vendors it from a
+release tag and leaves out what it doesn't need.
+
+```json
+{
+  "version": "1.0.0",
+  "flavours": {
+    "smoky": { "bg": "#101014", "fg": "#C2C2CB", "amber": "#F6A83F", ... },
+    ...
+  }
+}
+```
+
+The version is set once, as `M.version` in `lua/thermal/palette.lua`, and
+releases are tagged `v<version>`. The schema is a public contract
+([ADR-0001](docs/adr/0001-ports-read-generated-palette-json.md)), so the bump
+follows what changed in it:
+
+- **major**: a key or a flavour is renamed or removed
+- **minor**: a colour, a flavour or a new field is added
+- **patch**: a hex value changes
 
 ## Neovim
 
@@ -247,7 +276,7 @@ make all
 That emits the colorscheme entry point, the catppuccin stub, the Ghostty theme,
 the Slack string, both copy-from-GitHub tables, the tmux flavour arm, the Chrome
 theme, the VS Code theme and its `package.json` contribution, the Claude Code
-theme and the SVG preview together. `make install` picks up the new flavour
+theme, `palette.json` and the SVG preview together. `make install` picks up the new flavour
 everywhere it installs, and `:ThermalCopy` and `:Thermal` complete on it. Nothing
 else to touch.
 

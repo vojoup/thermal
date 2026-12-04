@@ -457,7 +457,7 @@ write("chrome/README.md", table.concat({
 }, "\n"))
 
 ---------------------------------------------------------------- shared ------
--- Helpers used by the JSON targets below (vscode, claude-code). Hand-rolled
+-- Helpers used by the JSON targets below (vscode, claude-code, palette.json). Hand-rolled
 -- rather than vim.json.encode because key ORDER is the documentation here: a
 -- theme file you can read top to bottom is worth more than two saved lines.
 
@@ -1355,6 +1355,52 @@ write("claude-code/README.md", table.concat({
   "`rgb(r,g,b)`, `ansi256(n)` or `ansi:<name>`.",
   "",
 }, "\n"))
+
+----------------------------------------------------------- palette.json ------
+-- The palette as data, for Ports (separate repos that ship Thermal on other
+-- platforms; see docs/adr/0001). Every flavour in full -- smoke, legends and
+-- the whole heat, sage and the _hi variants included -- under Thermal's own
+-- names. A Port decides for itself what to leave out.
+--
+-- The schema is a public contract: see the bump rules on M.version.
+
+do
+  -- Key order is the documentation: smoke, legends, heat ramp, then the bright
+  -- terminal colours. A key the palette gains must be placed here, or the
+  -- build stops.
+  local key_order = {
+    "bg", "bg_dark", "bg_alt", "bg_hl", "bg_sel",
+    "fg_hi", "fg", "muted", "dim", "gutter", "border",
+  }
+  vim.list_extend(key_order, palette.ramp)
+  vim.list_extend(key_order, {
+    "cold_hi", "frost_hi", "magenta_hi", "ember_hi", "sage", "sage_hi",
+  })
+
+  local function ordered_keys(name, colours)
+    local listed = {}
+    for _, k in ipairs(key_order) do listed[k] = true end
+    for k in pairs(colours) do
+      assert(listed[k], ("palette.json: place %s.%s in key_order"):format(name, k))
+    end
+    return vim.tbl_filter(function(k) return colours[k] ~= nil end, key_order)
+  end
+
+  local flavours = {}
+  for _, name in ipairs(palette.order) do
+    local colours = palette.flavours[name]
+    local members = {}
+    for _, k in ipairs(ordered_keys(name, colours)) do
+      table.insert(members, { k, jstr(colours[k]) })
+    end
+    table.insert(flavours, { name, jobj(members, 6) })
+  end
+
+  write("palette.json", jobj({
+    { "version", jstr(palette.version) },
+    { "flavours", jobj(flavours, 4) },
+  }, 2) .. "\n")
+end
 
 ------------------------------------------------------------------ done ------
 print(("thermal: wrote %d files from lua/thermal/palette.lua"):format(#written))

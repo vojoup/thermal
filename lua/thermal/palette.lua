@@ -19,6 +19,15 @@
 
 local M = {}
 
+--- The Thermal release this palette is. The only place the palette's version
+--- is set: the build copies it into palette.json, and the git tag is
+--- `v` .. M.version. (The VS Code and Chrome extensions version separately.)
+--- Bump rules (palette.json is a public contract, see docs/adr/0001):
+---   major  a key or a flavour is renamed or removed
+---   minor  a colour, a flavour or a new field is added
+---   patch  a hex value changes
+M.version = "1.0.0"
+
 --- Shared across all flavours: the heat ramp and the legend greys.
 --- Flavours vary the smoke, not the heat.
 local heat = {
