@@ -39,6 +39,19 @@ tokens, the point past which the model reasons less sharply:
 | 125k–150k | flare `#EF7F3C` |
 | 150k and up | ember `#E2564F` |
 
+Inside a git repo it adds the branch, a short hash when detached, then the
+branch's pull request as a `#number` you can click:
+
+| part | colour |
+| --- | --- |
+| branch | muted `#84848F` |
+| open PR | cold `#6A8CAF` |
+| merged or closed PR | dim `#666671` |
+
+The PR comes from `gh`, cached per repo and branch for a minute and refreshed
+in the background, so a new PR shows up a redraw or two after it is opened.
+Without `gh`, or with no PR, the line shows just the branch.
+
 Needs `jq`. `make install` links it to `~/.claude/thermal-statusline.sh`;
 then in `~/.claude/settings.json`:
 
