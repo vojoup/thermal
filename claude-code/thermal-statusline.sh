@@ -78,8 +78,8 @@ if [ -n "$dir" ] && branch=$(git -C "$dir" symbolic-ref --short -q HEAD 2>/dev/n
     num='' url='' state=''
     { read -r num url state < "$cache"; } 2>/dev/null
     if [ -n "$num" ]; then
-      # Open: cold #6A8CAF, the info end of the heat ramp. Merged or closed: dim #666671.
-      if [ "$state" = OPEN ]; then pr_colour='38;2;106;140;175'; else pr_colour='38;2;102;102;113'; fi
+      # Open: cold #6A8CAF, the info end of the heat ramp. Merged or closed: dim #686873.
+      if [ "$state" = OPEN ]; then pr_colour='38;2;106;140;175'; else pr_colour='38;2;104;104;115'; fi
       git_f="${git_f} \033]8;;${url}\a\033[${pr_colour}m#${num}\033[0m\033]8;;\a"
     fi
   fi

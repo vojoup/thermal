@@ -7,18 +7,18 @@ Regenerate with `make preview`.
 
 ## thermal-smoky
 
-Background `#101014` · body `#C2C2CB` · comments `#666671`
+Background `#101014` · body `#C2C2CB` · comments `#686873`
 
 ![thermal-smoky](thermal-smoky.svg)
 
 ## thermal-void
 
-Background `#08080A` · body `#C2C2CB` · comments `#666671`
+Background `#08080A` · body `#C2C2CB` · comments `#686873`
 
 ![thermal-void](thermal-void.svg)
 
 ## thermal-ash
 
-Background `#16161B` · body `#C2C2CB` · comments `#666671`
+Background `#16161B` · body `#C2C2CB` · comments `#686873`
 
 ![thermal-ash](thermal-ash.svg)

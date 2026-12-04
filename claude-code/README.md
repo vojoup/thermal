@@ -46,7 +46,7 @@ branch's pull request as a `#number` you can click:
 | --- | --- |
 | branch | muted `#84848F` |
 | open PR | cold `#6A8CAF` |
-| merged or closed PR | dim `#666671` |
+| merged or closed PR | dim `#686873` |
 
 The PR comes from `gh`, cached per repo and branch for a minute and refreshed
 in the background, so a new PR shows up a redraw or two after it is opened.

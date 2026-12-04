@@ -5,6 +5,13 @@ All notable changes to Thermal are recorded here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html) under the bump rules
 for `palette.json` in the README.
 
+## [Unreleased]
+
+### Changed
+
+- `dim` is one step brighter, `#686873` (was `#666671`), in every flavour, so
+  placeholder text in Ports reaches 3:1 on ash's `bg_alt`.
+
 ## [1.0.0] - 2026-12-04
 
 The first versioned release. `palette.json` is now a public contract for Ports.
@@ -21,4 +28,5 @@ The first versioned release. `palette.json` is now a public contract for Ports.
   flavour is major, adding a colour, a flavour or a field is minor, and changing
   a hex value is patch.
 
+[Unreleased]: https://github.com/vojoup/thermal/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/vojoup/thermal/releases/tag/v1.0.0
