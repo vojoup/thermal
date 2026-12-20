@@ -96,7 +96,7 @@ M.flavours = {
   },
 }
 
---- Order matters for the ghostty/slack builds and for `:Thermal` completion.
+--- Order matters for the ghostty/rex/slack builds and for `:Thermal` completion.
 M.order = { "smoky", "void", "ash" }
 
 --- The flavour used by plain `:colorscheme thermal`.
