@@ -1,6 +1,6 @@
 # thermal
 
-A dark, low-contrast theme for Neovim, VS Code, Claude Code, Ghostty, tmux, Slack
+A dark, low-contrast theme for Neovim, VS Code, Claude Code, Ghostty, Rex, tmux, Slack
 and Chrome, based on the PBTfans **Thermal** keycap set designed by Matthew
 Encina of
 [Mod Musings](https://www.modmusings.com/thermal-keycaps).
@@ -49,7 +49,7 @@ lua/catppuccin/palettes/*.lua    (generated stubs)
 scripts/build.lua                regenerate everything below
 scripts/preview.lua              regenerate the SVG previews
 scripts/wallpaper.lua            regenerate the PNG wallpapers
-scripts/install.lua              symlink ghostty/vscode/claude themes and status line into place
+scripts/install.lua              symlink ghostty/vscode/claude themes and status line into place, import into rex
 scripts/contrast.lua             readability gate
 
 docs/going-standalone.md         the plan for dropping catppuccin
@@ -198,6 +198,24 @@ Ghostty also accepts a pair: `theme = light:thermal-ash,dark:thermal-void`.
 Neovim's `:terminal` colours and these theme files are both generated from
 `engine.ansi()`, so all 16 ANSI slots match by construction — verified by test,
 not by eye.
+
+## Rex
+
+```
+make install
+```
+
+Rex keeps custom themes in its own preferences rather than in files, so there
+is nothing to symlink. Instead `make install` asks the running Rex app to import
+each `ghostty/thermal-*` file, the same as Settings → Themes → Import Theme, and
+skips any flavour already there by name. Importing also selects a theme, so it
+puts your light and dark choices back afterwards. Then Settings → Themes and
+pick **thermal-smoky**, or a light/dark pair.
+
+Rex must be open when it runs; otherwise it prints a reminder and moves on. The
+import is a copy: after a palette change, delete the Thermal themes in
+Settings → Themes and run `make install` again (Rex has no way to update or
+delete one from a script).
 
 ## Slack
 

@@ -5,6 +5,13 @@ All notable changes to Thermal are recorded here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html) under the bump rules
 for `palette.json` in the README.
 
+## [Unreleased]
+
+### Added
+
+- Rex target: `make install` imports the Ghostty themes into the running Rex
+  app, skipping flavours already imported.
+
 ## [1.0.1] - 2026-12-04
 
 ### Changed

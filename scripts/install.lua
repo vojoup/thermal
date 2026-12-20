@@ -4,8 +4,10 @@
 --   nvim -l scripts/install.lua --copy    copy instead of symlink
 --
 -- Installs the targets that live in a fixed directory: Ghostty themes,
--- Claude Code themes and status line, and the VS Code extension. Slack, tmux and Chrome are
--- paste/load-unpacked/tpm and have nothing to symlink.
+-- Claude Code themes and status line, and the VS Code extension. Rex keeps
+-- themes in its preferences, so it gets the Ghostty files imported instead
+-- (see the rex section). Slack, tmux and Chrome are paste/load-unpacked/tpm and
+-- have nothing to symlink.
 --
 -- Symlinks by default so that editing the palette and re-running
 -- `nvim -l scripts/build.lua` updates everything with no second step. Use
@@ -127,6 +129,72 @@ if vscode_n == 0 then
   table.insert(report, "vscode extension -> nowhere (no editor extensions dir found)")
 end
 
+------------------------------------------------------------------- rex ------
+-- Rex keeps custom themes inside its preferences, not in files, so there is
+-- nothing to link: install asks the running app to import the Ghostty theme
+-- files instead. Always a copy, so a palette change reaches Rex only after you
+-- delete the old theme in Settings > Themes and re-run this. Rex has no action
+-- to delete or update a theme.
+local function rex_install()
+  if vim.fn.has("mac") ~= 1 then return "rex -> skipped (macOS only)" end
+  if vim.fn.executable("rex") ~= 1 then return "rex -> skipped (no rex CLI)" end
+
+  local function run(cmd)
+    local out = vim.fn.system(cmd)
+    return vim.v.shell_error == 0 and out or nil
+  end
+
+  -- Theme actions belong to the app, so find a connected Rex app client.
+  local ok, clients = pcall(vim.json.decode, run({ "rex", "client", "ls", "--json" }) or "")
+  local client
+  for _, c in ipairs(ok and type(clients) == "table" and clients.clients or {}) do
+    if c.info and c.info.kind == "app" and c.connection_state == "connected" then
+      client = c.client_id
+      break
+    end
+  end
+  if not client then
+    return "rex -> skipped (open the Rex app, then run `make install` again)"
+  end
+
+  -- Read the app's preferences through cfprefsd, so they are current.
+  local plist = vim.fn.tempname() .. ".plist"
+  local function pref(key)
+    local v = run({ "/usr/libexec/PlistBuddy", "-c", "Print :" .. key, plist })
+    return v and vim.trim(v) or nil
+  end
+  local have = {}
+  local dark, light
+  if run({ "defaults", "export", "com.superlogical.rex", plist }) then
+    local okj, themes = pcall(vim.json.decode, pref("Workspace.customThemes") or "[]")
+    for _, t in ipairs(okj and themes or {}) do have[t.name] = true end
+    dark, light = pref("Workspace.darkThemeID"), pref("Workspace.lightThemeID")
+    vim.fn.delete(plist)
+  end
+
+  local rex = { "rex", "-C", client, "do" }
+  local imported, already = 0, 0
+  for _, name in ipairs(palette.order) do
+    local theme = "thermal-" .. name
+    if have[theme] then
+      already = already + 1
+    elseif run(vim.list_extend(vim.deepcopy(rex),
+        { "client.theme.import", ("path=%s/ghostty/%s"):format(root, theme) })) then
+      imported = imported + 1
+    else
+      table.insert(skipped, ("rex/%s (import failed)"):format(theme))
+    end
+  end
+
+  -- Importing also selects the theme. Put back what was selected before.
+  if imported > 0 then
+    if dark then run(vim.list_extend(vim.deepcopy(rex), { "client.setting.themes.dark.palette", "value=" .. dark })) end
+    if light then run(vim.list_extend(vim.deepcopy(rex), { "client.setting.themes.light.palette", "value=" .. light })) end
+  end
+  return ("%d rex theme(s) imported, %d already there"):format(imported, already)
+end
+table.insert(report, rex_install())
+
 ------------------------------------------------------------------ done ------
 print(("thermal: %s"):format(copy and "copied" or "linked"))
 for _, line in ipairs(report) do print("  " .. line) end
@@ -143,4 +211,5 @@ print(("            %s/.claude/settings.json:  \"statusLine\": { \"type\": \"com
 if vscode_n > 0 then
   print(("VS Code     reload the window, then Cmd+K Cmd+T -> Thermal (%s)"):format(palette.default))
 end
+print(("Rex         Settings > Themes, pick thermal-%s"):format(palette.default))
 print("Slack       slack/thermal-<flavour>.txt, or :ThermalCopy slack <flavour>")
