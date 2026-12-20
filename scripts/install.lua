@@ -5,7 +5,7 @@
 --
 -- Installs the targets that live in a fixed directory: Ghostty themes,
 -- Claude Code themes and status line, and the VS Code extension. Rex keeps
--- themes in its preferences, so it gets the Ghostty files imported instead
+-- themes in its preferences, so its theme files are imported instead
 -- (see the rex section). Slack, tmux and Chrome are paste/load-unpacked/tpm and
 -- have nothing to symlink.
 --
@@ -131,10 +131,44 @@ end
 
 ------------------------------------------------------------------- rex ------
 -- Rex keeps custom themes inside its preferences, not in files, so there is
--- nothing to link: install asks the running app to import the Ghostty theme
--- files instead. Always a copy, so a palette change reaches Rex only after you
--- delete the old theme in Settings > Themes and re-run this. Rex has no action
--- to delete or update a theme.
+-- nothing to link: install asks the running app to import rex/thermal-* instead.
+-- Always a copy, and Rex has no action to delete or update a theme, so an
+-- imported flavour whose colours no longer match its file is reported as stale:
+-- delete it in Settings > Themes and re-run this.
+
+--- The colours a Rex theme stores, as "#RRGGBB", keyed like the theme file.
+--- From a theme file (Ghostty format) ...
+local function rex_file_colours(path)
+  local c = {}
+  for line in io.lines(path) do
+    local i, hex = line:match("^palette = (%d+)=(#%x+)$")
+    if i then c["palette " .. i] = hex:upper() end
+    local k, v = line:match("^([%w-]+) = (#%x+)$")
+    if k then c[k] = v:upper() end
+  end
+  return c
+end
+
+--- ... and from a theme Rex has stored.
+local function rex_stored_colours(t)
+  local function hex(col)
+    if type(col) ~= "table" then return nil end
+    local function ch(x) return math.floor((x or 0) * 255 + 0.5) end
+    return ("#%02X%02X%02X"):format(ch(col.red), ch(col.green), ch(col.blue))
+  end
+  local p = t.palette or {}
+  local c = {
+    background = hex(p.background),
+    foreground = hex(p.foreground),
+    ["cursor-color"] = hex(p.cursor),
+    ["cursor-text"] = hex(p.cursorText),
+    ["selection-background"] = hex(p.selectionBackground),
+    ["selection-foreground"] = hex(p.selectionForeground),
+  }
+  for i, col in ipairs(p.ansi or {}) do c["palette " .. (i - 1)] = hex(col) end
+  return c
+end
+
 local function rex_install()
   if vim.fn.has("mac") ~= 1 then return "rex -> skipped (macOS only)" end
   if vim.fn.executable("rex") ~= 1 then return "rex -> skipped (no rex CLI)" end
@@ -167,19 +201,26 @@ local function rex_install()
   local dark, light
   if run({ "defaults", "export", "com.superlogical.rex", plist }) then
     local okj, themes = pcall(vim.json.decode, pref("Workspace.customThemes") or "[]")
-    for _, t in ipairs(okj and themes or {}) do have[t.name] = true end
+    for _, t in ipairs(okj and themes or {}) do have[t.name] = t end
     dark, light = pref("Workspace.darkThemeID"), pref("Workspace.lightThemeID")
     vim.fn.delete(plist)
   end
 
   local rex = { "rex", "-C", client, "do" }
-  local imported, already = 0, 0
+  local imported, current, stale = 0, 0, {}
   for _, name in ipairs(palette.order) do
     local theme = "thermal-" .. name
+    local file = ("%s/rex/%s"):format(root, theme)
+    if vim.fn.filereadable(file) ~= 1 then
+      error("missing " .. file .. " -- run `nvim -l scripts/build.lua` first")
+    end
     if have[theme] then
-      already = already + 1
-    elseif run(vim.list_extend(vim.deepcopy(rex),
-        { "client.theme.import", ("path=%s/ghostty/%s"):format(root, theme) })) then
+      if vim.deep_equal(rex_file_colours(file), rex_stored_colours(have[theme])) then
+        current = current + 1
+      else
+        table.insert(stale, theme)
+      end
+    elseif run(vim.list_extend(vim.deepcopy(rex), { "client.theme.import", "path=" .. file })) then
       imported = imported + 1
     else
       table.insert(skipped, ("rex/%s (import failed)"):format(theme))
@@ -191,7 +232,10 @@ local function rex_install()
     if dark then run(vim.list_extend(vim.deepcopy(rex), { "client.setting.themes.dark.palette", "value=" .. dark })) end
     if light then run(vim.list_extend(vim.deepcopy(rex), { "client.setting.themes.light.palette", "value=" .. light })) end
   end
-  return ("%d rex theme(s) imported, %d already there"):format(imported, already)
+  for _, theme in ipairs(stale) do
+    table.insert(skipped, ("rex/%s (Rex has an older copy: delete it in Settings > Themes, then re-run)"):format(theme))
+  end
+  return ("%d rex theme(s) imported, %d up to date, %d stale"):format(imported, current, #stale)
 end
 table.insert(report, rex_install())
 

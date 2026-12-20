@@ -1,7 +1,7 @@
 # thermal
 FLAVOUR ?= smoky
 
-.PHONY: build preview check install install-copy slack ghostty tmux chrome vscode claude wallpaper all
+.PHONY: build preview check install install-copy slack ghostty rex tmux chrome vscode claude wallpaper all
 
 all: check build preview
 
@@ -28,6 +28,9 @@ slack:   ## print a slack string:  make slack FLAVOUR=void | pbcopy
 
 ghostty: ## print a ghostty theme: make ghostty FLAVOUR=ash
 	@cat ghostty/thermal-$(FLAVOUR)
+
+rex:     ## print a rex theme: make rex FLAVOUR=void
+	@cat rex/thermal-$(FLAVOUR)
 
 tmux:    ## print the generated tmux plugin
 	@cat thermal.tmux

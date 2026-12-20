@@ -56,6 +56,8 @@ docs/going-standalone.md         the plan for dropping catppuccin
 
 ghostty/thermal-*                (generated) complete theme files
 ghostty/README.md                (generated)
+rex/thermal-*                    (generated) theme files Rex imports
+rex/README.md                    (generated) import instructions
 slack/thermal-*.txt              (generated) one string per file
 slack/README.md                  (generated) copy-from-GitHub table
 thermal.tmux                     (generated) self-contained tmux plugin
@@ -172,7 +174,7 @@ cat slack/thermal-void.txt     the files hold only the string, nothing else
 [`ghostty/README.md`](ghostty/README.md). Both are generated, so they can't drift
 from the palette.
 
-**By hand:** `ghostty/thermal-*` are complete theme files; `slack/thermal-*.txt`
+**By hand:** `ghostty/thermal-*` and `rex/thermal-*` are complete theme files; `slack/thermal-*.txt`
 are single lines.
 
 ## Ghostty
@@ -207,15 +209,18 @@ make install
 
 Rex keeps custom themes in its own preferences rather than in files, so there
 is nothing to symlink. Instead `make install` asks the running Rex app to import
-each `ghostty/thermal-*` file, the same as Settings → Themes → Import Theme, and
+each `rex/thermal-*` file, the same as Settings → Themes → Import Theme, and
 skips any flavour already there by name. Importing also selects a theme, so it
 puts your light and dark choices back afterwards. Then Settings → Themes and
-pick **thermal-smoky**, or a light/dark pair.
+pick **thermal-smoky**. Details in [`rex/README.md`](rex/README.md).
 
 Rex must be open when it runs; otherwise it prints a reminder and moves on. The
-import is a copy: after a palette change, delete the Thermal themes in
-Settings → Themes and run `make install` again (Rex has no way to update or
-delete one from a script).
+import is a copy, and Rex has no way to update or delete one from a script, so
+`make install` compares every imported flavour with its file and names the stale
+ones. Delete those in Settings → Themes and run it again.
+
+The theme files use Ghostty's format, the one Rex imports, and come from the
+same builder as `ghostty/thermal-*`, so a shell in Rex matches one in Ghostty.
 
 ## Slack
 
